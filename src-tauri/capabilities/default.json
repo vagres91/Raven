@@ -1,0 +1,6 @@
+{
+  "identifier": "default",
+  "description": "Raven's window",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}
