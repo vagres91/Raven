@@ -30,6 +30,9 @@
       "deb"
     ],
     "category": "Productivity",
+    "resources": [
+      "server/*"
+    ],
     "shortDescription": "Reminders on the computer and the iPhone",
     "icon": [
       "icons/32x32.png",

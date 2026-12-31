@@ -1,8 +1,11 @@
 //! The computer runs the Raven API itself.
 //!
-//! The API's source comes with Raven (`api/` in the repository). Raven copies it to its data
+//! Since 1.0.1 the release carries the server ready to run (`server/RavenApi`, published
+//! self-contained in CI), so no .NET SDK is needed: Raven copies it to its data folder and starts
+//! it there. Without it (a build from source), Raven copies the API's source (`api/`) to its data
 //! folder, builds it once with `dotnet build` (again only when a new Raven brings new source),
-//! and starts the built server there with the Secret from Settings. With "Let my iPhone
+//! and starts the built server there. Either way it gets the Secret from Settings and keeps
+//! reminders.db in the same folder. With "Let my iPhone
 //! connect" on, the server listens on every address of this computer (port 5086), otherwise
 //! only on this computer. It stops when Raven closes.
 
@@ -122,6 +125,34 @@ fn build(dir: &Path, out: &Path, dll: &str, own: bool) -> Res<()> {
     }
 }
 
+/// The server that came with the release, copied next to the reminders so it can run (the
+/// install folder may be read-only, and a copy keeps the file's run permission). Copied again
+/// when a new Raven brings a different one.
+fn bundled_server(app: &AppHandle) -> Option<PathBuf> {
+    let name = if cfg!(windows) { "RavenApi.exe" } else { "RavenApi" };
+    let src = app.path().resource_dir().ok()?.join("server").join(name);
+    let meta = fs::metadata(&src).ok()?;
+    if !meta.is_file() || meta.len() == 0 {
+        return None;
+    }
+    let dest_dir = app.path().app_data_dir().ok()?.join("server");
+    let dest = dest_dir.join(name);
+    let same = fs::metadata(&dest).map(|d| d.len() == meta.len()).unwrap_or(false)
+        && fs::read(&dest).ok() == fs::read(&src).ok();
+    if !same {
+        fs::create_dir_all(&dest_dir).ok()?;
+        let tmp = dest_dir.join(format!("{name}.new"));
+        fs::copy(&src, &tmp).ok()?;
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            fs::set_permissions(&tmp, fs::Permissions::from_mode(0o755)).ok()?;
+        }
+        fs::rename(&tmp, &dest).ok()?;
+    }
+    Some(dest)
+}
+
 fn spawn(app: &AppHandle) -> Res<()> {
     let _one = STARTING.lock().map_err(|e| e.to_string())?;
     let (url, key, ours) = target(app);
@@ -130,19 +161,34 @@ fn spawn(app: &AppHandle) -> Res<()> {
     }
     let own = !app.state::<State>().get().dir.is_empty();
     let (dir, out, dll) = prepare(app)?;
-    build(&dir, &out, &dll, own)?;
+    // The ready-made server from the release, unless you pointed Raven at your own copy.
+    let ready = if own { None } else { bundled_server(app) };
+    if ready.is_none() {
+        build(&dir, &out, &dll, own)?;
+    }
     set_status("starting");
     let share = app.state::<State>().get().share;
     let listen = if share { format!("http://0.0.0.0:{PORT}") } else { local_url() };
-    let child = cmd("dotnet")
-        .arg(out.join(&dll))
+    let mut c = match &ready {
+        Some(exe) => cmd(&exe.to_string_lossy()),
+        None => {
+            let mut c = cmd("dotnet");
+            c.arg(out.join(&dll));
+            c
+        }
+    };
+    let child = c
         .args(["--urls", &listen])
         .current_dir(&dir)
         .env("Secret", &key)
         .stdout(Stdio::null())
         .stderr(Stdio::null())
         .spawn()
-        .map_err(|_| "Raven couldn't start the reminders server. Is the .NET 10 SDK installed?".to_string())?;
+        .map_err(|_| if ready.is_some() {
+            "Raven couldn't start its reminders server. Open Raven again, or reinstall it from the Store.".to_string()
+        } else {
+            "Raven couldn't start the reminders server. Is the .NET 10 SDK installed?".to_string()
+        })?;
     if let Ok(mut c) = CHILD.lock() {
         *c = Some(child);
     }
