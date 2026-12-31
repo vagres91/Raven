@@ -223,8 +223,37 @@ async fn raven_call(app: AppHandle, method: String, path: String, body: Option<V
     .map_err(|e| e.to_string())?
 }
 
+/// Raven draws its own title bar (winbar.js), like DotBase. gtk-nocsd, preloaded on some KDE
+/// desktops, would make the desktop add its own as well, so Raven starts itself again without it.
+/// The window class "raven" matches the launcher (StartupWMClass=raven), so the dock and the
+/// window switcher show Raven's icon instead of a generic one.
+#[cfg(target_os = "linux")]
+fn linux_window_setup() {
+    if let Some(pre) = std::env::var_os("LD_PRELOAD") {
+        let pre = pre.to_string_lossy().into_owned();
+        if pre.contains("nocsd") {
+            let rest: Vec<&str> = pre.split([' ', ':']).filter(|p| !p.is_empty() && !p.contains("nocsd")).collect();
+            if let Ok(exe) = std::env::current_exe() {
+                use std::os::unix::process::CommandExt;
+                let mut c = std::process::Command::new(exe);
+                c.args(std::env::args_os().skip(1)).env_remove("GTK_CSD");
+                if rest.is_empty() {
+                    c.env_remove("LD_PRELOAD");
+                } else {
+                    c.env("LD_PRELOAD", rest.join(":"));
+                }
+                let e = c.exec(); // only returns if it failed
+                eprintln!("raven: could not restart without gtk-nocsd: {e}");
+            }
+        }
+    }
+    gtk::glib::set_prgname(Some("raven"));
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    #[cfg(target_os = "linux")]
+    linux_window_setup();
     #[allow(unused_mut)]
     let mut builder = tauri::Builder::default();
     #[cfg(mobile)]
