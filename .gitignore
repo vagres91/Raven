@@ -4,3 +4,5 @@ src-tauri/gen/
 api/bin/
 api/obj/
 api/*.db
+src-tauri/server/*
+!src-tauri/server/README.txt

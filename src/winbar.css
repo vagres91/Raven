@@ -1,0 +1,18 @@
+/* DotBase-style window bar (winbar.js), the same as DotBase and Surf. Colours follow Raven's theme. */
+.hm { position: fixed; top: 0; left: 0; right: 0; z-index: 60; display: flex; align-items: center; height: 30px; padding: 0 8px 0 100px;
+  background: var(--bg); border-bottom: 1px solid var(--line); user-select: none; -webkit-user-select: none; }
+.hm .wt { flex: 1; text-align: center; font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wbs { display: flex; flex: none; }
+.hm .wbs { opacity: 0; transform: translateX(16px); transition: opacity .2s, transform .2s cubic-bezier(.2,.8,.2,1); }
+.hm:hover .wbs, .hm .wbs:focus-within { opacity: 1; transform: none; }
+.wb { width: 28px; height: 28px; display: grid; place-items: center; padding: 0; background: none; border: 0; cursor: pointer; }
+.wb span { width: 14px; height: 14px; border-radius: 50%; background: var(--w); display: grid; place-items: center; }
+.wb svg { opacity: 0; transition: opacity .12s; }
+.wbs:hover svg, .wb:focus-visible svg { opacity: 1; }
+/* The page starts below the bar. */
+.has-winbar:not(.win-full) body { margin-top: 30px; height: calc(100% - 30px); }
+/* Full screen: no bar; the three buttons wait in the top-right corner. */
+.win-full .hm { left: auto; width: 120px; padding: 0 8px 0 0; background: none; border: 0; justify-content: flex-end; z-index: 9999; }
+.win-full .hm .wt { display: none; }
+.win-full .hm .wbs { transform: translateX(110%); }
+.win-full .hm:hover .wbs { transform: none; }

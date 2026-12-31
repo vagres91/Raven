@@ -11,8 +11,9 @@ own soft red.
 ## How it works
 
 - **On the computer** Raven runs a small reminders server (the .NET app in [`api/`](api/)) and
-  keeps your reminders there, in SQLite. It builds and starts it for you; you only need the
-  [.NET 10 SDK](https://dotnet.microsoft.com/download).
+  keeps your reminders there, in SQLite. The release comes with the server ready to run, so
+  nothing else needs installing (a build from source needs the
+  [.NET 10 SDK](https://dotnet.microsoft.com/download) instead).
 - **On the iPhone** [Raven for iPhone](https://github.com/vagres91/Raven-ios) connects to that
   server over the Wi-Fi. Raven on the computer shows the address and the Secret to type in
   under **Settings → Connect your iPhone**.
