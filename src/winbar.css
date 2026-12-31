@@ -6,8 +6,8 @@
 .hm .wbs { opacity: 0; transform: translateX(16px); transition: opacity .2s, transform .2s cubic-bezier(.2,.8,.2,1); }
 .hm:hover .wbs, .hm .wbs:focus-within { opacity: 1; transform: none; }
 .wb { width: 28px; height: 28px; display: grid; place-items: center; padding: 0; background: none; border: 0; cursor: pointer; }
-.wb span { width: 14px; height: 14px; border-radius: 50%; background: var(--w); display: grid; place-items: center; }
-.wb svg { opacity: 0; transition: opacity .12s; }
+.wb span { width: 14px; height: 14px; flex: none; border-radius: 50%; background: var(--w); display: grid; place-items: center; }
+.wb svg { width: 8px; height: 8px; opacity: 0; transition: opacity .12s; }   /* raven.css sizes every svg 18px */
 .wbs:hover svg, .wb:focus-visible svg { opacity: 1; }
 /* The page starts below the bar. */
 .has-winbar:not(.win-full) body { margin-top: 30px; height: calc(100% - 30px); }

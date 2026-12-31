@@ -24,11 +24,11 @@
     'Open Raven on the iPhone, go to Settings and type these two:': 'iPhone\'da Raven\'ı aç, Ayarlar\'a gir ve şu ikisini yaz:',
     'Address': 'Adres', 'Secret': 'Gizli anahtar', 'Show': 'Göster', 'Hide': 'Gizle', 'Copy': 'Kopyala', 'Copied': 'Kopyalandı',
     'Let my iPhone connect over the Wi-Fi': 'iPhone\'um Wi-Fi üzerinden bağlanabilsin',
-    'Both have to be on the same Wi-Fi. If the iPhone can\'t connect, allow Raven (dotnet) in the firewall.': 'İkisi de aynı Wi-Fi\'da olmalı. iPhone bağlanamıyorsa güvenlik duvarında Raven\'a (dotnet) izin ver.',
+    'Both have to be on the same Wi-Fi. If the iPhone can\'t connect, allow Raven (RavenApi) in the firewall.': 'İkisi de aynı Wi-Fi\'da olmalı. iPhone bağlanamıyorsa güvenlik duvarında Raven\'a (RavenApi) izin ver.',
     'Turn it on to see the address.': 'Adresi görmek için aç.',
     'The reminders server': 'Hatırlatıcı sunucusu', 'Running': 'Çalışıyor', 'Building (first start, a minute or two)': 'Hazırlanıyor (ilk açılış, bir iki dakika)',
     'Starting': 'Başlıyor', 'Not running': 'Çalışmıyor',
-    'Raven runs it on this computer. It needs the .NET 10 SDK.': 'Raven onu bu bilgisayarda çalıştırır. .NET 10 SDK gerekir.',
+    'Raven runs it on this computer. It comes with Raven, nothing else to install.': 'Raven onu bu bilgisayarda çalıştırır. Raven ile birlikte gelir, başka bir şey kurman gerekmez.',
     'New Secret': 'Yeni anahtar', 'A new Secret signs out the iPhone until you type the new one there.': 'Yeni anahtar, sen orada yenisini yazana kadar iPhone\'un bağlantısını keser.',
     'Advanced': 'Gelişmiş', 'Your own copy of the server (folder, empty: the one that comes with Raven)': 'Sunucunun kendi kopyan (klasör; boş: Raven\'la gelen)',
     'Save': 'Kaydet', 'Language': 'Dil', 'System': 'Sistem',
@@ -182,12 +182,12 @@
           <div><label>${t('Address')}</label><code>${esc(i.lan || '…')}</code><button class="icon" data-copy="${esc(i.lan || '')}" title="${t('Copy')}">${ic('copy')}</button></div>
           <div><label>${t('Secret')}</label><code>${R.showKey ? esc(groups(i.key)) : '•••• •••• •••• ••••'}</code><button class="btn ghost small" data-a="showkey">${t(R.showKey ? 'Hide' : 'Show')}</button><button class="icon" data-copy="${esc(i.key)}" title="${t('Copy')}">${ic('copy')}</button></div>
         </div>
-        <p class="hint">${t("Both have to be on the same Wi-Fi. If the iPhone can't connect, allow Raven (dotnet) in the firewall.")}</p>` : `<p class="hint">${t('Turn it on to see the address.')}</p>`}
+        <p class="hint">${t("Both have to be on the same Wi-Fi. If the iPhone can't connect, allow Raven (RavenApi) in the firewall.")}</p>` : `<p class="hint">${t('Turn it on to see the address.')}</p>`}
       </section>
       <section class="card">
         <h3>${ic('wifi')}${t('The reminders server')}</h3>
         <p class="status ${st.startsWith('error') ? 'bad' : ''}">${status}</p>
-        <p class="hint">${t('Raven runs it on this computer. It needs the .NET 10 SDK.')}</p>
+        <p class="hint">${t('Raven runs it on this computer. It comes with Raven, nothing else to install.')}</p>
         <div class="btns"><button class="btn" data-copy="${esc(mcp)}">${ic('copy')}${t('Copy the Claude connector address')}</button>
           <button class="btn" data-a="newkey">${t('New Secret')}</button></div>
         <p class="hint">${t('Claude can read and add your reminders with this address (it holds your Secret).')} ${t('A new Secret signs out the iPhone until you type the new one there.')}</p>
